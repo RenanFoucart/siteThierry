@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Galerie - Artiste Graveur</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
@@ -21,12 +21,14 @@
 
   <main>
     <section class="gallery">
-      <h2>Galerie d’œuvres</h2>
-      <div class="gallery-grid">
-        <img src="assets/img/oeuvre1.jpg" alt="Œuvre 1" />
-        <img src="assets/img/oeuvre2.jpg" alt="Œuvre 2" />
-        <img src="assets/img/oeuvre3.jpg" alt="Œuvre 3" />
-        <!-- Ajouter d'autres images -->
+      <div class="gallery-header">
+        <h2>Galerie d'œuvres</h2>
+        <p>Choisissez une collection pour parcourir les séries de gravures numérisées.</p>
+      </div>
+      <div class="gallery-tabs" id="galleryTabs" role="tablist" aria-label="Collections disponibles"></div>
+      <div class="gallery-panel">
+        <p class="gallery-feedback" id="galleryFeedback">Chargement des collections...</p>
+        <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
       </div>
     </section>
   </main>
@@ -34,5 +36,124 @@
   <footer>
     <p>&copy; 2025 Thierry Gavard. Tous droits réservés.</p>
   </footer>
+
+  <script>
+    (() => {
+      const dataUrl = 'assets/photos/gallery-data.json';
+      const tabsContainer = document.getElementById('galleryTabs');
+      const grid = document.getElementById('galleryGrid');
+      const feedback = document.getElementById('galleryFeedback');
+      let categories = [];
+      let activeIndex = null;
+
+      const setFeedback = (message) => {
+        feedback.textContent = message;
+        feedback.style.display = message ? 'block' : 'none';
+      };
+
+      const renderImages = (category) => {
+        if (!category || !Array.isArray(category.images) || !category.images.length) {
+          grid.innerHTML = '';
+          setFeedback('Aucune image disponible pour cette collection.');
+          return;
+        }
+
+        const imagesMarkup = category.images
+          .map((image) => {
+            const title = (image.alt || 'Sans titre').replace(/[_-]/g, ' ');
+            return `
+              <figure class="gallery-item">
+                <img src="${image.src}" alt="${title}" loading="lazy" />
+                <figcaption>${title}</figcaption>
+              </figure>
+            `;
+          })
+          .join('');
+
+        grid.innerHTML = imagesMarkup;
+        setFeedback('');
+      };
+
+      const selectCategory = (index) => {
+        if (activeIndex === index) {
+          return;
+        }
+
+        activeIndex = index;
+        const buttons = tabsContainer.querySelectorAll('button');
+        buttons.forEach((button, btnIndex) => {
+          const isActive = btnIndex === index;
+          button.classList.toggle('is-active', isActive);
+          button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          button.setAttribute('tabindex', isActive ? '0' : '-1');
+        });
+
+        const category = categories[index];
+        renderImages(category);
+      };
+
+      const renderTabs = () => {
+        const buttons = categories
+          .map(
+            (category, index) => `
+              <button
+                type="button"
+                role="tab"
+                class="gallery-tab"
+                aria-selected="${index === 0 ? 'true' : 'false'}"
+                tabindex="${index === 0 ? '0' : '-1'}"
+                data-index="${index}"
+              >
+                ${category.title}
+              </button>
+            `
+          )
+          .join('');
+
+        tabsContainer.innerHTML = buttons;
+        tabsContainer.addEventListener('click', (event) => {
+          const button = event.target.closest('button[data-index]');
+          if (!button) return;
+          selectCategory(Number(button.dataset.index));
+        });
+
+        tabsContainer.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          const total = categories.length;
+          const nextIndex =
+            event.key === 'ArrowRight'
+              ? (activeIndex + 1) % total
+              : (activeIndex - 1 + total) % total;
+          selectCategory(nextIndex);
+          tabsContainer
+            .querySelector(`button[data-index="${nextIndex}"]`)
+            .focus();
+        });
+      };
+
+      fetch(dataUrl)
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error('Impossible de charger les images.');
+          }
+          return response.json();
+        })
+        .then((data) => {
+          if (!Array.isArray(data) || !data.length) {
+            setFeedback('Aucune collection disponible pour le moment.');
+            return;
+          }
+
+          categories = data;
+          renderTabs();
+          selectCategory(0);
+        })
+        .catch((error) => {
+          console.error(error);
+          setFeedback('Le chargement de la galerie a échoué. Veuillez réessayer plus tard.');
+        });
+    })();
+  </script>
 </body>
 </html>

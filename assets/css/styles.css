@@ -177,3 +177,120 @@ footer.copyright {
 .carousel-button:hover {
     background-color: rgba(255, 255, 255, 0.9);
 }
+
+.gallery {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+
+.gallery-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.gallery-header h2 {
+    font-size: 2.2rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.gallery-header p {
+    color: #555;
+    font-size: 1rem;
+}
+
+.gallery-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.gallery-tab {
+    border: 1px solid #cbb5a0;
+    background-color: #fffaf5;
+    color: #503629;
+    padding: 0.45rem 1.2rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    font-size: 0.95rem;
+}
+
+.gallery-tab:hover {
+    border-color: #b28a6d;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.gallery-tab.is-active {
+    background-color: #503629;
+    color: #fff;
+    border-color: #503629;
+}
+
+.gallery-panel {
+    background: #fff;
+    border: 1px solid #eddccc;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.gallery-feedback {
+    text-align: center;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.gallery-item {
+    background: #fdf8f3;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid #f0e2d4;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.gallery-item img {
+    width: 100%;
+    margin-top: 0;
+    display: block;
+}
+
+.gallery-item figcaption {
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    color: #5b4636;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .gallery {
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .gallery-header h2 {
+        font-size: 1.8rem;
+    }
+
+    .gallery-tab {
+        flex: 1 1 calc(50% - 0.5rem);
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .gallery-tab {
+        flex-basis: 100%;
+    }
+}
